@@ -234,36 +234,63 @@ function openReqModal(kind, prefillTitle) {
     if (moved) { notify('Lista e histórico sincronizados ✅'); setTimeout(() => location.reload(), 900); }
   }
 
-async function loadAdminStats() {
+async function ensureTitlesCache() {
+    if (!titlesCache) {
+      const { data } = await sb.from('titles').select('id,name,type,cat,year,poster,featured,trailer,video_url').order('views', { ascending: false }).limit(200);
+      titlesCache = data || [];
+    }
+    return titlesCache;
+  }
+
+  async function loadAdminStats() {
     const box = $('adminStats');
     if (!box) return;
-    const [{ data: tData }, { data: rData }] = await Promise.all([
-      sb.from('titles').select('id,featured,views'),
-      sb.from('requests').select('id,status')
-    ]);
+    const [{ data: tData }, { data: rData }] = await Promise.all([sb.from('titles').select('id,featured,views'), sb.from('requests').select('id,status')]);
     const t = tData || [], r = rData || [];
     const views = t.reduce((sum, x) => sum + (Number(x.views) || 0), 0);
-    const feat = t.filter((x) => x.featured).length;
-    const pend = r.filter((x) => x.status !== 'resolvido').length;
     box.innerHTML =
       '<div class="o24-stat"><b>' + t.length + '</b><small>Títulos</small></div>' +
       '<div class="o24-stat"><b>' + views + '</b><small>Views</small></div>' +
-      '<div class="o24-stat"><b>' + feat + '</b><small>Destaques</small></div>' +
-      '<div class="o24-stat"><b>' + pend + '</b><small>Pedidos</small></div>';
+      '<div class="o24-stat"><b>' + t.filter((x) => x.featured).length + '</b><small>Destaques</small></div>' +
+      '<div class="o24-stat"><b>' + r.filter((x) => x.status !== 'resolvido').length + '</b><small>Pedidos</small></div>';
   }
 
-  async function loadRelated() {
-    const wrap = $('tmRelatedWrap'), row = $('tmRelatedRow');
-    if (!wrap || !row) return;
-    if (!titlesCache) {
-      const { data } = await sb.from('titles').select('id,name,type,cat,year,poster,featured').order('views', { ascending: false }).limit(200);
-      titlesCache = data || [];
-    }
+  async function renderRecentRow() {
+    const row = $('recentRow');
+    if (!row) return;
+    const list = (await ensureTitlesCache()).filter((x) => Number(x.year) >= 2024 || x.trailer)
+      .slice().sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0)).slice(0, 12);
+    row.innerHTML = list.length ? list.map((x) => {
+      const img = (x.poster || '').replace('image.tmdb.org/t/p/w500/', 'image.tmdb.org/t/p/w300/');
+      return '<div class="o24-card" data-open="' + esc(x.id) + '" tabindex="0" role="button">' +
+        (img ? '<img loading="lazy" src="' + esc(img) + '" alt="' + esc(x.name) + '">' : '') +
+        '<div class="cn">' + esc(x.name) + '</div><div class="cm">' + esc((T_LBL[x.type] || 'Título') + (x.year ? ' • ' + x.year : '')) + '</div></div>';
+    }).join('') : '<p class="o24-empty">Sem lançamentos recentes por agora.</p>';
+  }
+
+  async function loadRelatedAndBadges() {
+    const listAll = await ensureTitlesCache();
     const name = $('tmTitle') ? $('tmTitle').textContent.trim() : '';
-    const cur = titlesCache.find((x) => (lastOpenedId && String(x.id) === String(lastOpenedId)) || x.name === name);
-    if (!cur) { wrap.classList.add('hidden'); return; }
-    const sameCat = titlesCache.filter((x) => String(x.id) !== String(cur.id) && x.cat && x.cat === cur.cat);
-    const sameType = titlesCache.filter((x) => String(x.id) !== String(cur.id) && x.type === cur.type && x.cat !== cur.cat);
+    const cur = listAll.find((x) => (lastOpenedId && String(x.id) === String(lastOpenedId)) || x.name === name);
+    const bBox = $('tmWatchBadges');
+    if (bBox) {
+      const pills = [];
+      const desc = $('tmDesc') ? $('tmDesc').textContent : '';
+      const m = /📺\s*Onde assistir\s*\(([^)]+)\):\s*([^\n]+)/.exec(desc);
+      if (m) {
+        pills.push('<span class="o24-watch-lbl">Onde assistir (' + esc(m[1]) + '):</span>');
+        m[2].split(',').forEach((p) => { if (p.trim()) pills.push('<span class="o24-plat">' + esc(p.trim()) + '</span>'); });
+      }
+      if (cur && /archive\.org/i.test(cur.video_url || '')) pills.push('<span class="o24-plat legal">Domínio Público</span>');
+      else if (cur && /youtu\.?be/i.test(cur.video_url || '')) pills.push('<span class="o24-plat yt">YouTube Oficial</span>');
+      if (cur && (!cur.video_url || cur.video_url === cur.trailer)) pills.push('<span class="o24-plat">Prévia / Trailer</span>');
+      bBox.innerHTML = pills.join('');
+      bBox.classList.toggle('hidden', !pills.length);
+    }
+    const wrap = $('tmRelatedWrap'), row = $('tmRelatedRow');
+    if (!wrap || !row || !cur) { if (wrap) wrap.classList.add('hidden'); return; }
+    const sameCat = listAll.filter((x) => String(x.id) !== String(cur.id) && x.cat && x.cat === cur.cat);
+    const sameType = listAll.filter((x) => String(x.id) !== String(cur.id) && x.type === cur.type && x.cat !== cur.cat);
     const list = sameCat.concat(sameType).slice(0, 8);
     if (!list.length) { wrap.classList.add('hidden'); return; }
     wrap.classList.remove('hidden');
@@ -279,13 +306,9 @@ async function loadAdminStats() {
     const avgEl = $('tmCommAvg'), box = $('tmCommentsList');
     if (!avgEl || !box) return;
     const nums = [];
-    box.querySelectorAll('.o24-comment-head b').forEach((b) => {
-      const m = /⭐\s*(\d)\/5/.exec(b.textContent || '');
-      if (m) nums.push(Number(m[1]));
-    });
+    box.querySelectorAll('.o24-comment-head b').forEach((b) => { const m = /⭐\s*(\d)\/5/.exec(b.textContent || ''); if (m) nums.push(Number(m[1])); });
     if (!nums.length) { avgEl.textContent = ''; return; }
-    const avg = (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1);
-    avgEl.textContent = '⭐ ' + avg + '/5 (' + nums.length + ')';
+    avgEl.textContent = '⭐ ' + (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) + '/5 (' + nums.length + ')';
   }
 
   async function removeHistoryItem(tid) {
