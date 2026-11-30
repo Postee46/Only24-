@@ -376,7 +376,7 @@ function syncPlayerExtraUI() {
     if (tb && !$('iaSearchBtn')) {
       tb.insertAdjacentHTML('beforeend',
         '<div style="margin:8px 0"><button type="button" id="useTrailerBtn" class="btn-secondary" style="width:100%;padding:9px 12px;font-size:13px">▶ Usar Trailer como Vídeo</button></div>' +
-        '<h4 style="margin-top:10px">Buscar vídeo público (Archive.org)</h4>' +
+        '<h4 style="margin-top:10px">Buscar filme completo (Archive.org)</h4>' +
         '<div class="tmdb-row"><input id="iaQuery" type="search" placeholder="Nome em inglês (ex: Night of the Living Dead)"><button type="button" id="iaSearchBtn" class="btn-secondary">Buscar</button></div>' +
         '<div id="iaResults" class="tmdb-results"></div>');
     }
@@ -389,6 +389,10 @@ function syncPlayerExtraUI() {
         '<button type="button" id="ff10Btn" class="btn-secondary hidden">10s ⏩</button>' +
         '<select id="speedSel" class="hidden" aria-label="Velocidade"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>');
     }
+    const tr = $('topRow');
+    if (tr && !$('recentRow')) tr.insertAdjacentHTML('afterend', '<h2>🎬 Lançamentos & Trailers</h2><div id="recentRow" class="row"></div>');
+    const btns = document.querySelector('#titleModal .tm-btns');
+    if (btns && !$('tmWatchBadges')) btns.insertAdjacentHTML('afterend', '<div id="tmWatchBadges" class="o24-watch-badges hidden"></div>');
     if ($('tmCommentsWrap') && !$('tmRelatedWrap')) {
       $('tmCommentsWrap').insertAdjacentHTML('beforebegin', '<div id="tmRelatedWrap" class="tm-related hidden"><h3>Também podes gostar</h3><div id="tmRelatedRow" class="row"></div></div>');
       const ch = $('tmCommentsWrap').querySelector('h3');
@@ -404,6 +408,7 @@ function syncPlayerExtraUI() {
 
   function initExtras() {
     setupInjectedUI();
+    renderRecentRow();
     try { const k = localStorage.getItem(KEY_ST); if (k && $('tmdbKeyInput')) $('tmdbKeyInput').value = k; } catch (e) {}
     if ($('tmdbSearchBtn')) $('tmdbSearchBtn').addEventListener('click', searchTmdb);
     if ($('tmdbQuery')) $('tmdbQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchTmdb(); });
@@ -424,7 +429,7 @@ function syncPlayerExtraUI() {
     if ($('speedSel')) $('speedSel').addEventListener('change', () => { const v = $('player'); if (v) v.playbackRate = Number($('speedSel').value) || 1; });
     if ($('player')) { $('player').addEventListener('loadedmetadata', syncPlayerExtraUI); new MutationObserver(syncPlayerExtraUI).observe($('player'), { attributes: true, attributeFilter: ['class'] }); }
     ['adminBtn', 'fabAdmin', 'fabAdd'].forEach((id) => { if ($(id)) $(id).addEventListener('click', () => setTimeout(() => { loadAdminRequests(); loadAdminStats(); }, 150)); });
-    if ($('saveAdmin')) $('saveAdmin').addEventListener('click', () => setTimeout(() => { titlesCache = null; loadAdminStats(); }, 1200));
+    if ($('saveAdmin')) $('saveAdmin').addEventListener('click', () => setTimeout(() => { titlesCache = null; renderRecentRow(); loadAdminStats(); }, 1200));
     if ($('addEp')) $('addEp').addEventListener('click', () => setTimeout(() => {
       const rows = $('episodesWrap').querySelectorAll('.o24-eprow');
       if (rows.length >= 2) {
@@ -458,7 +463,7 @@ function syncPlayerExtraUI() {
     window.addEventListener('scroll', () => { if ($('scrollTopBtn')) $('scrollTopBtn').classList.toggle('hidden', window.scrollY < 400); }, { passive: true });
     window.addEventListener('offline', () => notify('Sem ligação à internet.'));
     window.addEventListener('online', () => notify('Ligação restabelecida ✅'));
-    if ($('titleModal')) new MutationObserver(() => { if (!$('titleModal').classList.contains('hidden')) loadRelated(); }).observe($('titleModal'), { attributes: true, attributeFilter: ['class'] });
+    if ($('titleModal')) new MutationObserver(() => { if (!$('titleModal').classList.contains('hidden')) loadRelatedAndBadges(); }).observe($('titleModal'), { attributes: true, attributeFilter: ['class'] });
     if ($('tmCommentsList')) new MutationObserver(updateCommunityAvg).observe($('tmCommentsList'), { childList: true });
     ['topRow', 'catGrid', 'filmGrid', 'seriesGrid', 'animeGrid', 'musicGrid', 'continueRow', 'historyRow', 'gridHome'].forEach((id) => {
       const el = $(id);
