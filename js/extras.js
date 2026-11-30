@@ -56,13 +56,22 @@ async function fillFromTmdb(id, mediaType) {
     if (!key) return;
     notify('A preencher dados...');
     try {
-      const res = await fetch('https://api.themoviedb.org/3/' + mediaType + '/' + id + '?api_key=' + encodeURIComponent(key) + '&language=pt-PT&include_video_language=pt,en,null&append_to_response=credits,videos');
+      const res = await fetch('https://api.themoviedb.org/3/' + mediaType + '/' + id + '?api_key=' + encodeURIComponent(key) + '&language=pt-PT&include_video_language=pt,en,null&append_to_response=credits,videos,watch/providers');
       if (!res.ok) throw new Error('Erro ao carregar detalhes do TMDB.');
       const d = await res.json();
       let synopsis = d.overview || '';
       if (!synopsis) {
         const r2 = await fetch('https://api.themoviedb.org/3/' + mediaType + '/' + id + '?api_key=' + encodeURIComponent(key) + '&language=pt-BR');
         if (r2.ok) { const d2 = await r2.json(); synopsis = d2.overview || ''; }
+      }
+      const wp = (d['watch/providers'] && d['watch/providers'].results) || {};
+      const reg = ['AO', 'PT', 'BR', 'US'].find((c) => wp[c] && (wp[c].flatrate || wp[c].free || wp[c].ads || wp[c].rent || wp[c].buy));
+      if (reg) {
+        const info = wp[reg];
+        const base = [].concat(info.flatrate || [], info.free || [], info.ads || []);
+        const provs = base.length ? base : [].concat(info.rent || [], info.buy || []);
+        const names = Array.from(new Set(provs.map((p) => p.provider_name).filter(Boolean))).slice(0, 5);
+        if (names.length) synopsis += (synopsis ? '\n\n' : '') + '📺 Onde assistir (' + reg + '): ' + names.join(', ');
       }
       const genres = d.genres || [];
       let tipo = mediaType === 'tv' ? 'serie' : 'filme';
@@ -84,7 +93,7 @@ async function fillFromTmdb(id, mediaType) {
       $('fTrailer').value = tr ? 'https://www.youtube.com/watch?v=' + tr.key : '';
       if ($('iaQuery')) $('iaQuery').value = d.original_title || d.original_name || d.title || d.name || '';
       $('tmdbResults').innerHTML = '';
-      notify('Campos preenchidos! Escolhe o vídeo ou usa o Trailer.');
+      notify('Campos preenchidos com Onde Assistir ✅');
     } catch (e) { notify(e.message || 'Erro ao preencher.'); }
   }
 
