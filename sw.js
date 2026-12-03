@@ -1,5 +1,5 @@
 // ONLY24²⁴ Service Worker v8
-const CACHE = 'only24-v1.4';
+const CACHE = 'only24-v1.5';
 const CORE = [
   './',
   './index.html',
