@@ -168,14 +168,34 @@
 
   <!-- AUTH MODAL -->
   <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <div class="modal-box">
+    <div class="bg-circle bg1"></div>
+    <div class="bg-circle bg2"></div>
+    <div class="bg-circle bg3"></div>
+
+    <div class="modal-box auth-glass">
       <button type="button" id="closeAuth" class="close" aria-label="Fechar">✕</button>
+      <div class="auth-brand">ONLY<span>24²⁴</span></div>
       <h2 id="authTitle">Entrar</h2>
-      <input id="authName" type="text" placeholder="Nome" class="hidden">
-      <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
-      <input id="authPass" type="password" placeholder="Senha" autocomplete="current-password">
-      <button type="button" id="authSubmit" class="btn-primary full">Entrar</button>
-      <p><button type="button" id="authSwitch" class="link">Criar conta nova</button></p>
+      <p class="auth-sub">Acede à tua conta para guardar favoritos e continuar a assistir.</p>
+
+      <div class="auth-field auth-name-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <input id="authName" type="text" placeholder="Nome" class="hidden">
+      </div>
+
+      <div class="auth-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
+      </div>
+
+      <div class="auth-field has-eye">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input id="authPass" type="password" placeholder="Senha" autocomplete="current-password">
+        <button type="button" class="auth-eye" aria-label="Mostrar senha" onclick="const p=document.getElementById('authPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'">👁</button>
+      </div>
+
+      <button type="button" id="authSubmit" class="btn-primary full auth-btn">Entrar</button>
+      <p class="auth-switch-wrap"><button type="button" id="authSwitch" class="link">Criar conta nova</button></p>
     </div>
   </div>
 
