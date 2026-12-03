@@ -166,57 +166,83 @@
   <button type="button" id="fabAdmin" class="fab hidden" aria-label="Admin">⚙️</button>
   <button type="button" id="fabAdd" class="fab fab-add hidden" aria-label="Adicionar conteúdo">＋</button>
 
-  <!-- AUTH MODAL -->
-  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <div class="bg-circle bg1"></div>
-    <div class="bg-circle bg2"></div>
-    <div class="bg-circle bg3"></div>
-
-    <div class="modal-box auth-glass">
-      <button type="button" id="closeAuth" class="close" aria-label="Fechar">✕</button>
-
-      <div class="auth-avatar">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>
-      </div>
-
-      <h2 id="authTitle">Bem-vindo</h2>
-      <p id="authSub" class="auth-sub">Entra na tua conta</p>
-
-      <div class="auth-field auth-name-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <input id="authName" type="text" placeholder="Nome completo" class="hidden">
-      </div>
-
-      <div class="auth-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-        <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
-      </div>
-
-      <div class="auth-field has-eye">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <input id="authPass" type="password" placeholder="Senha" autocomplete="current-password">
-        <button type="button" class="auth-eye" aria-label="Mostrar senha" onclick="const p=document.getElementById('authPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'">👁</button>
-      </div>
-
-      <div id="authPass2Wrap" class="auth-field has-eye hidden">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <input id="authPass2" type="password" placeholder="Confirmar Senha" autocomplete="new-password">
-        <button type="button" class="auth-eye" aria-label="Mostrar senha" onclick="const p=document.getElementById('authPass2');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'">👁</button>
-      </div>
-
-      <div id="authLoginRow" class="auth-login-row">
-        <label><input id="authRemember" type="checkbox"> Lembrar-me</label>
-        <button type="button" id="authForgot">Esqueceu a senha?</button>
-      </div>
-
-      <button type="button" id="authSubmit" class="btn-primary full auth-btn">Entrar</button>
-      <p class="auth-switch-wrap"><span id="authSwitchPrefix">Não tens conta?</span> <button type="button" id="authSwitch" class="link">Criar conta</button></p>
-    </div>
-  </div>
-      <button type="button" id="authSubmit" class="btn-primary full auth-btn">Entrar</button>
-      <p class="auth-switch-wrap"><button type="button" id="authSwitch" class="link">Criar conta nova</button></p>
-    </div>
-  </div>
+<!-- AUTH MODAL -->
+  <style>
+    #authModal {
+      overflow: hidden;
+      background: linear-gradient(135deg, #dcebfa 0%, #f1f7fe 50%, #d6e7fa 100%);
+    }
+    #authModal .bg-circle {
+      position: fixed;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(147, 197, 253, .6), rgba(59, 130, 246, .22));
+      box-shadow: 0 10px 40px rgba(59, 130, 246, .14);
+      pointer-events: none;
+      z-index: 1;
+      animation: authFloat 7s ease-in-out infinite alternate;
+    }
+    #authModal .bg1 { width: 170px; height: 170px; top: 8%; left: 8%; }
+    #authModal .bg2 { width: 220px; height: 220px; bottom: 10%; right: 6%; animation-delay: 2s; }
+    #authModal .bg3 { width: 120px; height: 120px; bottom: 14%; left: 12%; animation-delay: 4s; }
+    @keyframes authFloat { 0% { transform: translate(0, 0); } 100% { transform: translate(14px, -18px); } }
+    #authModal .auth-glass {
+      position: relative;
+      z-index: 2;
+      max-width: 375px;
+      padding: 28px 22px 22px;
+      background: rgba(255, 255, 255, .84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, .96);
+      border-radius: 20px;
+      box-shadow: 0 22px 55px rgba(30, 80, 145, .15);
+      color: #0f172a;
+    }
+    #authModal #closeAuth { background: #e2ecf7; color: #334155; }
+    #authModal #closeAuth:hover { background: #1e88e5; color: #fff; }
+    #authModal .auth-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #dbeafe; color: #1e88e5;
+      margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(30, 136, 229, .18);
+    }
+    #authModal .auth-avatar svg { width: 28px; height: 28px; display: block; }
+    #authModal h2 { text-align: center; color: #0f172a; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    #authModal .auth-sub { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 18px; }
+    #authModal .auth-field { position: relative; margin-bottom: 12px; }
+    #authModal .auth-name-wrap:has(#authName.hidden) { display: none !important; }
+    #authModal .auth-field svg {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      width: 17px; height: 17px; color: #64748b; pointer-events: none;
+    }
+    #authModal .auth-field input {
+      margin-bottom: 0; padding: 12px 14px 12px 40px;
+      background: #ffffff; color: #0f172a;
+      border: 1px solid #d5e2f0; border-radius: 10px; font-size: 14px;
+    }
+    #authModal .auth-field input::placeholder { color: #94a3b8; }
+    #authModal .auth-field input:focus { border-color: #2196f3; box-shadow: 0 0 0 3px rgba(33, 150, 243, .16); }
+    #authModal .auth-field.has-eye input { padding-right: 42px; }
+    #authModal .auth-eye {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; color: #64748b; font-size: 15px; padding: 6px 8px;
+    }
+    #authModal .auth-login-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin: 2px 0 14px; font-size: 12px; color: #475569;
+    }
+    #authModal .auth-login-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; }
+    #authModal .auth-login-row input[type="checkbox"] { width: auto; margin: 0; accent-color: #1e88e5; }
+    #authModal #authForgot { background: transparent; color: #1e88e5; font-size: 12px; font-weight: 600; padding: 0; }
+    #authModal .auth-btn {
+      background: linear-gradient(90deg, #1e88e5, #29b6f6);
+      color: #fff; border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(30, 136, 229, .32); font-size: 15px;
+    }
+    #authModal .auth-btn:hover { background: linear-gradient(90deg, #1976d2, #039be5); }
+    #authModal .auth-switch-wrap { text-align: center; margin-top: 14px; font-size: 13px; color: #64748b; }
+    #authModal #authSwitch { color: #1e88e5; font-weight: 700; text-decoration: none; padding: 2px 4px; }
+  </style>
 
   <!-- PROFILE MODAL -->
   <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
