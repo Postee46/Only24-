@@ -475,5 +475,54 @@ function syncPlayerExtraUI() {
   }
 
   initExtras();
+
+function setupAuthUI() {
+    const am = $('authModal');
+    if (!am) return;
+    try {
+      const em = localStorage.getItem('o24_saved_email');
+      if (em && $('authEmail')) { $('authEmail').value = em; if ($('authRemember')) $('authRemember').checked = true; }
+    } catch (e) {}
+    function syncAuthModeUI() {
+      const su = $('authName') && !$('authName').classList.contains('hidden');
+      if ($('authTitle')) $('authTitle').textContent = su ? 'Criar Conta' : 'Bem-vindo';
+      if ($('authSub')) $('authSub').textContent = su ? 'Cria a tua conta para começar' : 'Entra na tua conta';
+      if ($('authLoginRow')) $('authLoginRow').classList.toggle('hidden', su);
+      if ($('authPass2Wrap')) $('authPass2Wrap').classList.toggle('hidden', !su);
+      if ($('authSwitchPrefix')) $('authSwitchPrefix').textContent = su ? 'Já tens conta?' : 'Não tens conta?';
+      if ($('authSwitch')) $('authSwitch').textContent = su ? 'Entrar' : 'Criar conta';
+    }
+    if ($('authName')) new MutationObserver(syncAuthModeUI).observe($('authName'), { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (!am.classList.contains('hidden')) syncAuthModeUI(); }).observe(am, { attributes: true, attributeFilter: ['class'] });
+    if ($('authSubmit')) {
+      $('authSubmit').addEventListener('click', (e) => {
+        const su = $('authName') && !$('authName').classList.contains('hidden');
+        if (su && $('authPass2') && $('authPass').value !== $('authPass2').value) {
+          e.stopImmediatePropagation(); e.preventDefault(); notify('As duas senhas não coincidem.'); return;
+        }
+        try {
+          if ($('authRemember') && $('authRemember').checked && $('authEmail').value.trim()) localStorage.setItem('o24_saved_email', $('authEmail').value.trim());
+          else localStorage.removeItem('o24_saved_email');
+        } catch (err) {}
+      }, true);
+    }
+    if ($('authPass')) $('authPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && $('authName') && !$('authName').classList.contains('hidden') && $('authPass2') && $('authPass').value !== $('authPass2').value) {
+        e.stopImmediatePropagation(); e.preventDefault(); notify('As duas senhas não coincidem.');
+      }
+    }, true);
+    if ($('authPass2')) $('authPass2').addEventListener('keydown', (e) => { if (e.key === 'Enter' && $('authSubmit')) $('authSubmit').click(); });
+    if ($('authForgot')) {
+      $('authForgot').addEventListener('click', async () => {
+        const email = $('authEmail') ? $('authEmail').value.trim() : '';
+        if (!email) return notify('Escreve o teu email acima primeiro.');
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        if (error) notify('Erro: ' + error.message);
+        else notify('Link de recuperação enviado para o teu email ✅');
+      });
+    }
+    syncAuthModeUI();
+  }
+  setupAuthUI();
 })();
 
